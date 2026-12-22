@@ -37,9 +37,9 @@ function Read-Parts($path) {
 
 function Make-UnsignedDocx($path) {
     $content = @{
-        '[Content_Types].xml' = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
+        '[Content_Types].xml' = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/><Override PartName="/word/endnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
         '_rels/.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/officeDocument`" Target=`"word/document.xml`"/></Relationships>"
-        'word/_rels/document.xml.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/styles`" Target=`"styles.xml`"/><Relationship Id=`"rId2`" Type=`"$office/footnotes`" Target=`"footnotes.xml`"/><Relationship Id=`"rId3`" Type=`"$office/footer`" Target=`"footer1.xml`"/></Relationships>"
+        'word/_rels/document.xml.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/styles`" Target=`"styles.xml`"/><Relationship Id=`"rId2`" Type=`"$office/footnotes`" Target=`"footnotes.xml`"/><Relationship Id=`"rId3`" Type=`"$office/footer`" Target=`"footer1.xml`"/><Relationship Id=`"rId4`" Type=`"$office/endnotes`" Target=`"endnotes.xml`"/></Relationships>"
         'word/styles.xml' = "<w:styles xmlns:w=`"$word`"><w:style w:type=`"paragraph`" w:styleId=`"heading`"><w:name w:val=`"Heading 1`"/></w:style><w:style w:type=`"paragraph`" w:styleId=`"derived`"><w:name w:val=`"custom`"/><w:basedOn w:val=`"heading`"/></w:style><w:style w:type=`"paragraph`" w:styleId=`"quote`"><w:name w:val=`"Quote`"/></w:style></w:styles>"
         'word/footer1.xml' = "<w:ftr xmlns:w=`"$word`"><w:p><w:r><w:t>原稿页脚</w:t></w:r></w:p></w:ftr>"
         'word/document.xml' = @"
@@ -48,7 +48,7 @@ function Make-UnsignedDocx($path) {
 <w:p><w:r><w:t>摘  要：内容</w:t></w:r></w:p>
 <w:p><w:r><w:t>关键词：学术</w:t></w:r></w:p>
 <w:p><w:pPr><w:pStyle w:val="derived"/></w:pPr><w:r><w:t>已有标题样式</w:t></w:r></w:p>
-<w:p><w:pPr><w:spacing w:afterLines="100" w:afterAutospacing="1"/><w:ind w:hanging="200"/></w:pPr><w:r><w:rPr><w:rFonts w:asciiTheme="minorHAnsi"/><w:i/></w:rPr><w:t>正文示例。</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="2"/></w:r><w:del w:id="3" w:author="A"><w:r><w:delText>原修订</w:delText></w:r></w:del></w:p>
+<w:p><w:pPr><w:spacing w:afterLines="100" w:afterAutospacing="1"/><w:ind w:hanging="200"/></w:pPr><w:r><w:rPr><w:rFonts w:asciiTheme="minorHAnsi"/><w:i/></w:rPr><w:t>正文示例。</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="2"/></w:r><w:r><w:t>后续论述</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="3"/></w:r><w:r><w:t>，需要核对。</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:endnoteReference w:id="1"/></w:r><w:del w:id="3" w:author="A"><w:r><w:delText>原修订</w:delText></w:r></w:del></w:p>
 <w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>表内内容</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
 <w:p><w:r><w:t>图 1：示例</w:t></w:r></w:p>
 <w:p><w:r><w:t>（一）二级标题</w:t></w:r></w:p>
@@ -59,7 +59,10 @@ function Make-UnsignedDocx($path) {
 </w:body></w:document>
 "@
         'word/footnotes.xml' = @"
-<w:footnotes xmlns:w="$word"><w:footnote w:id="-1" w:type="separator"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>原来的脚注。</w:t></w:r></w:p></w:footnote></w:footnotes>
+<w:footnotes xmlns:w="$word"><w:footnote w:id="-1" w:type="separator"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>原来的脚注。</w:t></w:r></w:p></w:footnote><w:footnote w:id="3"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>张三：《测试著作》，北京：测试出版社，2020年。</w:t></w:r></w:p></w:footnote><w:footnote w:id="4"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>李四：《甲书》，北京：甲出版社，2020年，第3—5页；王五：《乙书》，上海：乙出版社，2021年，第7页。</w:t></w:r></w:p></w:footnote></w:footnotes>
+"@
+        'word/endnotes.xml' = @"
+<w:endnotes xmlns:w="$word"><w:endnote w:id="1"><w:p><w:r><w:endnoteRef/></w:r><w:r><w:t>原尾注。</w:t></w:r></w:p></w:endnote></w:endnotes>
 "@
     }
     $zip = [IO.Compression.ZipFile]::Open($path, [IO.Compression.ZipArchiveMode]::Create)
@@ -185,7 +188,7 @@ try {
     $hash = (Get-FileHash -LiteralPath $source).Hash
     $result = & $formatter -InputPath $source
     Assert ($result.OutputPath -ceq (Join-Path $work '测试 原稿 - 排版.docx')) '默认输出路径错误'
-    Assert ($result.Sections -eq 1 -and $result.Footnotes -eq 1 -and $result.ParagraphsByRole.heading1 -eq 2) '排版统计错误'
+    Assert ($result.Sections -eq 1 -and $result.Footnotes -eq 3 -and $result.ParagraphsByRole.heading1 -eq 2) '排版统计错误'
     Assert ((Get-FileHash -LiteralPath $source).Hash -eq $hash) '原稿已被改动'
     $before = Read-Parts $source
     $after = Read-Parts $result.OutputPath
@@ -259,6 +262,39 @@ try {
     $alias = & $formatter $source (Join-Path $work '别名.docx') -Journal 'LISHI-YANJIU'
     Assert ($alias.JournalId -eq 'lsyj') '未识别英文别名'
     'PASS: all 24 A4 submission presets, journal-specific formatting, columns, aliases and profile precedence'
+
+    $defaultWarnings = @($result.CitationWarnings)
+    Assert ($defaultWarnings.Count -eq 4) "默认版式应报告 4 类通用提醒，实际 $($defaultWarnings.Count)：$($defaultWarnings -join '|')"
+    Assert (@($defaultWarnings | Where-Object { $_ -match '尾注' }).Count -eq 1) '未报告尾注'
+    Assert (@($defaultWarnings | Where-Object { $_ -match '参考文献' }).Count -eq 1) '未报告参考文献节'
+    Assert (@($defaultWarnings | Where-Object { $_ -match '页码' -and $_ -match '测试著作' }).Count -eq 1) '未报告缺页码脚注'
+    Assert (@($defaultWarnings | Where-Object { $_ -match '并注' -and $_ -match '甲书' }).Count -eq 1) '未报告并注脚注'
+    Assert (@($defaultWarnings | Where-Object { $_ -match '标点' }).Count -eq 0) '未指定期刊时不应检查注号位置'
+    Assert (@($defaultWarnings | Where-Object { $_ -match '简体' }).Count -eq 0) '未指定期刊时不应检查简体字'
+
+    $lintAfter = & $formatter $source (Join-Path $work 'lint-after.docx') -Journal 'lsyj'
+    $afterWarnings = @($lintAfter.CitationWarnings)
+    Assert (@($afterWarnings | Where-Object { $_ -match '注号疑似置于标点之前' -and $_ -match '1 处' }).Count -eq 1) "标点后刊物注号位置检查错误：$($afterWarnings -join '|')"
+    Assert (@($afterWarnings | Where-Object { $_ -match '后续论述※，' }).Count -eq 1) '注号位置提醒未给出上下文'
+
+    $lintBefore = & $formatter $source (Join-Path $work 'lint-before.docx') -Journal 'wenshi'
+    $beforeWarnings = @($lintBefore.CitationWarnings)
+    Assert (@($beforeWarnings | Where-Object { $_ -match '注号出现在标点之后' -and $_ -match '1 处' }).Count -eq 1) "标点前刊物注号位置检查错误：$($beforeWarnings -join '|')"
+    Assert (@($beforeWarnings | Where-Object { $_ -match '简体字' }).Count -eq 1) '繁体刊物未报告简体字'
+
+    $lintWsz = & $formatter $source (Join-Path $work 'lint-wsz.docx') -Journal 'wsz'
+    Assert (@(@($lintWsz.CitationWarnings) | Where-Object { $_ -match '独立引文' }).Count -eq 1) '文史哲注号提醒缺少独立引文例外说明'
+
+    $lintPku = & $formatter $source (Join-Path $work 'lint-pku.docx') -Journal 'pku'
+    Assert (@(@($lintPku.CitationWarnings) | Where-Object { $_ -match '文末取消参考文献' }).Count -eq 1) '北大未报告取消参考文献要求'
+
+    $lintZglsdl = & $formatter $source (Join-Path $work 'lint-zglsdl.docx') -Journal 'zglsdl'
+    Assert (@(@($lintZglsdl.CitationWarnings) | Where-Object { $_ -match '不用尾注' }).Count -eq 1) '地理论丛未报告不用尾注'
+
+    $lintZhwslc = & $formatter $source (Join-Path $work 'lint-zhwslc.docx') -Journal 'zhwslc'
+    Assert (@(@($lintZhwslc.CitationWarnings) | Where-Object { $_ -match '明确不采用合并注号' }).Count -eq 1) '中华文史论丛未报告禁止并注'
+    Assert (@(@($lintZhwslc.CitationWarnings) | Where-Object { $_ -match '简体字' }).Count -eq 1) '中华文史论丛未报告简体字'
+    'PASS: citation lint warnings for markers, endnotes, references, missing pages, merged notes and simplified characters'
 
     if ($SamplePath) {
         if (-not $SampleOutput) { $SampleOutput = Join-Path $work '排版样稿.docx' }

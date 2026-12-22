@@ -310,6 +310,15 @@ function Set-Section($section, $ns, [bool]$hasFootnotes) {
     }
 }
 
+function Get-NoteText($note, $ns) {
+    return (($note.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom)]', $ns) | ForEach-Object InnerText) -join '').Trim()
+}
+
+function Get-Snippet([string]$text, [int]$limit) {
+    if ($text.Length -le $limit) { return $text }
+    return $text.Substring(0, $limit) + '…'
+}
+
 $profilesDirectory = Join-Path $PSScriptRoot '..\profiles'
 $journalEntry = $null
 if ($PSCmdlet.ParameterSetName -eq 'List' -or $Journal) {
@@ -417,6 +426,100 @@ try {
             $roleCounts[$role] = 1 + $roleCounts[$role]
         }
 
+        $lintWarnings = [System.Collections.Generic.List[string]]::new()
+        $citation = if ($journalEntry) { $journalEntry.citation } else { $null }
+
+        $endnoteCount = $body.SelectNodes('.//w:endnoteReference[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:txbxContent)]', $ns).Count
+        if ($endnoteCount -gt 0) {
+            if ($citation -and $citation.noEndnotes) {
+                $lintWarnings.Add("检测到 $endnoteCount 处尾注。$($journalEntry.name)明确不用尾注，请逐条人工改为脚注，机械转换不可靠。")
+            } else {
+                $lintWarnings.Add("检测到 $endnoteCount 处尾注。文史类刊物普遍要求页下脚注，尾注无法机械转换，请逐条人工处理。")
+            }
+        }
+        if ($references) {
+            if ($citation -and $citation.dropReferences) {
+                $lintWarnings.Add("检测到文末「参考文献」部分。$($journalEntry.name)要求注释与参考文献均作当页脚注、文末取消参考文献，需人工逐条转写为脚注。")
+            } else {
+                $lintWarnings.Add('检测到文末「参考文献」部分。脚注体系刊物一般不要求文末文献表，请对照目标刊物确认其去留与格式。')
+            }
+        }
+
+        $missingPages = @()
+        $mergedNotes = @()
+        foreach ($note in $footnotes) {
+            $noteText = Get-NoteText $note $ns
+            if ($noteText.Length -lt 4) { continue }
+            $snippet = Get-Snippet $noteText 42
+            if ($noteText -match '(19|20)\d{2}\s*年' -and $noteText -match '《' -and
+                $noteText -notmatch '第\s*[0-9０-９]+(?:[—–-]\s*[0-9０-９]+)?\s*页' -and $noteText -notmatch '\bpp?\.\s*\d') {
+                $missingPages += $snippet
+            }
+            $pairHits = [regex]::Matches($noteText, '：《').Count
+            $pageHits = [regex]::Matches($noteText, '第\s*[0-9０-９]+(?:[—–-]\s*[0-9０-９]+)?\s*页').Count + [regex]::Matches($noteText, '\bpp?\.\s*\d').Count
+            if ($pageHits -ge 2 -or ($pairHits -ge 2 -and $noteText -match '[；;]')) { $mergedNotes += $snippet }
+        }
+        if ($missingPages.Count -gt 0) {
+            $lintWarnings.Add("$($missingPages.Count) 条脚注看似现代出版物引文却未检测到页码（第X页 或 p.X），请确认是否漏注：$(($missingPages | Select-Object -First 3) -join ' ／ ')")
+        }
+        if ($mergedNotes.Count -gt 0) {
+            $mergedAdvice = if ($citation -and $citation.noMergedNotes) { "；$($journalEntry.name)明确不采用合并注号，须逐条拆分" } else { '；部分刊物禁止合并注号，请对照目标刊物确认（说明性注释可忽略此提醒）' }
+            $lintWarnings.Add("$($mergedNotes.Count) 条脚注可能含多条文献（并注）$mergedAdvice：$(($mergedNotes | Select-Object -First 3) -join ' ／ ')")
+        }
+
+        if ($citation -and $citation.noteMarker) {
+            $beforeJournal = $citation.noteMarker -eq 'before-punctuation'
+            $markerViolations = @()
+            $paragraphsWithRefs = $body.SelectNodes('.//w:p[.//w:footnoteReference]', $ns)
+            foreach ($paragraph in $paragraphsWithRefs) {
+                $builder = [System.Text.StringBuilder]::new()
+                $streamNodes = $paragraph.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:sdt or ancestor::w:txbxContent)] | .//w:footnoteReference[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:txbxContent)]', $ns)
+                foreach ($node in $streamNodes) {
+                    if ($node.LocalName -eq 't') { [void]$builder.Append($node.InnerText) } else { [void]$builder.Append([char]1) }
+                }
+                $stream = $builder.ToString()
+                foreach ($hit in [regex]::Matches($stream, [string][char]1)) {
+                    $index = $hit.Index
+                    if ($index -eq 0 -or $index + 1 -ge $stream.Length) { continue }
+                    $previous = [string]$stream[$index - 1]
+                    $next = [string]$stream[$index + 1]
+                    if ($previous -match '\x01' -or $next -match '\x01') { continue }
+                    $isViolation = $false
+                    if ($beforeJournal) {
+                        if ($previous -match '[。，、；：？！]') { $isViolation = $true }
+                    } elseif ($previous -match '[0-9A-Za-z㐀-鿿]' -and $next -match '[。，、；：？！]') {
+                        $isViolation = $true
+                    }
+                    if ($isViolation) {
+                        $start = [Math]::Max(0, $index - 12)
+                        $length = [Math]::Min($stream.Length - $start, 25)
+                        $markerViolations += $stream.Substring($start, $length).Replace([string][char]1, '※')
+                    }
+                }
+            }
+            if ($markerViolations.Count -gt 0) {
+                $examples = ($markerViolations | Select-Object -First 3) -join ' ／ '
+                if ($beforeJournal) {
+                    $markerMessage = "检测到 $($markerViolations.Count) 处注号出现在标点之后（※为注号位置）。$($journalEntry.name)要求正文注号置于标点之前"
+                    if ($journalEntry.id -eq 'wsz') { $markerMessage += '；注意该刊独立引文的注号反而在标点之后，被报告位置若处于独立引文中可忽略' }
+                    $lintWarnings.Add("$markerMessage：$examples")
+                } else {
+                    $lintWarnings.Add("检测到 $($markerViolations.Count) 处注号疑似置于标点之前（※为注号位置）。$($journalEntry.name)要求注号统一置于标点之后，请人工核对：$examples")
+                }
+            }
+        }
+
+        if ($citation -and $citation.traditionalCharacters) {
+            $allText = (($body.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:sdt or ancestor::w:txbxContent)]', $ns) | ForEach-Object InnerText) -join '')
+            $simplifiedHits = [regex]::Matches($allText, '[们这会说国书发学为现历观汉时间义与长开]')
+            if ($simplifiedHits.Count -gt 0) {
+                $firstIndex = $simplifiedHits[0].Index
+                $start = [Math]::Max(0, $firstIndex - 10)
+                $length = [Math]::Min($allText.Length - $start, 21)
+                $lintWarnings.Add("检测到约 $($simplifiedHits.Count) 处简体字。$($journalEntry.name)要求标准繁体字，且明确警示勿用简繁转换工具简单转换，请自行转换并逐字校对。首见：…$($allText.Substring($start, $length))…")
+            }
+        }
+
         if ($null -eq $body.SelectSingleNode('w:sectPr', $ns)) {
             [void]$body.AppendChild($main.CreateElement('w', 'sectPr', $word))
         }
@@ -429,6 +532,14 @@ try {
     if ([IO.File]::Exists($scratch)) { [IO.File]::Delete($scratch) }
 }
 
+if ($lintWarnings.Count -gt 0) {
+    Write-Host ''
+    Write-Host '---- 引注核对提醒（只报告，未改动任何文字） ----'
+    foreach ($warning in $lintWarnings) { Write-Host "· $warning" }
+    Write-Host '以上为机械检测，可能有误报或漏报；著录格式请对照 references/citation-rules.md 与该刊规范全文逐条人工核对。'
+    Write-Host ''
+}
+
 [pscustomobject]@{
     OutputPath = $destination
     JournalId = $journalEntry.id
@@ -436,4 +547,5 @@ try {
     Sections = $sections.Count
     Footnotes = $footnotes.Count
     ParagraphsByRole = $roleCounts
+    CitationWarnings = @($lintWarnings)
 }
