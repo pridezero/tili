@@ -1,4 +1,6 @@
-# chinese-paper-format
+﻿# tili
+
+> 体例——名字取各刊投稿规范里「来稿体例」「注释体例」的「体例」。
 
 中文人文社科论文的 Word 排版工具。给它一份 `.docx` 原稿，它按目标期刊的版式另存一份新文件，原稿不动。
 
@@ -127,7 +129,7 @@
 
 ## 配合 AI 助手使用（可选）
 
-不装任何 AI 也能用，上面的命令就是全部。如果你碰巧在用 Devin 或别的支持 Agent Skills 的助手，可以把整个仓库复制到项目的 `.devin/skills/chinese-paper-format/` 目录下，之后直接用大白话说事：
+不装任何 AI 也能用，上面的命令就是全部。如果你碰巧在用 Devin 或别的支持 Agent Skills 的助手，可以把整个仓库复制到项目的 `.devin/skills/tili/` 目录下，之后直接用大白话说事：
 
 > 按《史林》帮我排版 D:\论文\原稿.docx
 
@@ -157,4 +159,4 @@
 
 ## 许可证
 
-[MIT](LICENSE)。Copyright (c) 2026 chinese-paper-format contributors。
+[MIT](LICENSE)。Copyright (c) 2026 tili contributors。
