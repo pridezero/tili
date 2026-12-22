@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE.svg)](#快速开始)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](#快速开始)
+[![Platform: Windows · macOS · Linux](https://img.shields.io/badge/Platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0078D6.svg)](#快速开始)
 [![期刊预设 24 家](https://img.shields.io/badge/%E6%9C%9F%E5%88%8A%E9%A2%84%E8%AE%BE-24%20%E5%AE%B6-9E2B25.svg)](#期刊名单)
 [![无需 Word](https://img.shields.io/badge/%E6%97%A0%E9%9C%80-Word-success.svg)](#功能特性)
 
@@ -52,6 +52,8 @@
 ```
 
 排版稿默认存在原稿旁边，文件名带"排版"字样；同名文件已存在时报错退出，不覆盖。指定输出位置加 `-OutputPath`。系统执行策略拦脚本的话，按自己的判断用 `powershell -ExecutionPolicy Bypass -File ...` 之类的方式跑。
+
+**平台**：Windows 用系统自带的 PowerShell 5.1 就行，装了 PowerShell 7 更好；macOS 和 Linux 装一个 PowerShell 7（`brew install --cask powershell` 或[官网下载](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)），用法完全一样。脚本是纯 .NET 的 zip/XML 操作，没有平台专有代码，Windows 上 PowerShell 5.1 和 7.4 的测试套件全部通过；macOS/Linux 没做实机验证，遇到问题欢迎提 issue。
 
 **配合 AI 助手（可选）**：把整个仓库复制到项目的 `.devin/skills/tili/` 下，之后用大白话说「按《史林》帮我排版 xxx.docx」就行，不用记命令。排版完助手还能按 [`references/citation-rules.md`](references/citation-rules.md) 逐条审校脚注著录——改写引文内容脚本做不了，AI 做得动，但无论谁改，改完都要逐条亲自核对。
 

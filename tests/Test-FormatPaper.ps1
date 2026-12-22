@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$formatter = Join-Path $PSScriptRoot '..\scripts\Format-Paper.ps1'
+$formatter = Join-Path $PSScriptRoot '../scripts/Format-Paper.ps1'
 $word = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 $office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 $opc = 'http://schemas.openxmlformats.org/package/2006/relationships'
@@ -234,7 +234,7 @@ try {
     Assert (@(Get-ChildItem -LiteralPath $work -Filter '*.tmp' -Force).Count -eq 0) '排版失败后残留临时文件'
     'PASS: synthetic DOCX, optional profile, content preservation, no overwrite and failed-write cleanup'
 
-    $catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\profiles\journals.json') -Encoding UTF8 -Raw | ConvertFrom-Json
+    $catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../profiles/journals.json') -Encoding UTF8 -Raw | ConvertFrom-Json
     $listed = @(& $formatter -ListJournals)
     Assert ($listed.Count -eq 24 -and @($listed.Id | Select-Object -Unique).Count -eq 24) '版式清单数量或代号错误'
     foreach ($entry in $catalog.profiles) {

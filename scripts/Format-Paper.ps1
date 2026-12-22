@@ -319,7 +319,7 @@ function Get-Snippet([string]$text, [int]$limit) {
     return $text.Substring(0, $limit) + '…'
 }
 
-$profilesDirectory = Join-Path $PSScriptRoot '..\profiles'
+$profilesDirectory = Join-Path $PSScriptRoot '../profiles'
 $journalEntry = $null
 if ($PSCmdlet.ParameterSetName -eq 'List' -or $Journal) {
     $catalog = Get-Content -LiteralPath (Join-Path $profilesDirectory 'journals.json') -Encoding UTF8 -Raw | ConvertFrom-Json

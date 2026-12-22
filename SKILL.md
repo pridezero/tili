@@ -6,7 +6,7 @@ argument-hint: "[DOCX 路径] [可选：期刊名或代号]"
 
 # 中文论文一键排版
 
-用户要把中文论文 `.docx` 按统一版式或指定期刊排版时，用本技能。从请求里提取原稿路径和期刊名：没指定期刊就用通用版式，指定了就传 `-Journal`；刊名对不上名单时不要自己猜着换，先问用户。本技能目录下的 `scripts/Format-Paper.ps1` 是主程序，在本地跑，需要 Windows PowerShell 5.1 或 PowerShell 7，不需要 Word、联网或装模块。
+用户要把中文论文 `.docx` 按统一版式或指定期刊排版时，用本技能。从请求里提取原稿路径和期刊名：没指定期刊就用通用版式，指定了就传 `-Journal`；刊名对不上名单时不要自己猜着换，先问用户。本技能目录下的 `scripts/Format-Paper.ps1` 是主程序，在本地跑，需要 PowerShell 5.1+（Windows 自带）或 PowerShell 7（Windows/macOS/Linux 均可），不需要 Word、联网或装模块。
 
 假设用户把仓库放在了 `.devin/skills/tili/`，在项目根目录执行：
 
