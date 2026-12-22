@@ -1,24 +1,42 @@
-﻿# tili
+﻿<div align="center">
 
-> 体例——名字取各刊投稿规范里「来稿体例」「注释体例」的「体例」。
+<img src="docs/images/wordmark.png" width="480" alt="体例 tili">
 
-中文人文社科论文的 Word 排版工具。给它一份 `.docx` 原稿，它按目标期刊的版式另存一份新文件，原稿不动。
+**给它一份 `.docx` 原稿，按目标期刊的投稿版式另存一份排版稿——原稿不动，正文一字不改。**
 
-纯 PowerShell 写成，直接改 DOCX 包里的 OOXML。不用装 Word，不用联网，Windows 自带的 PowerShell 就能跑。
+<sub>「体例」取各刊投稿规范里「来稿体例」「注释体例」之意。</sub>
 
-它只管版面：纸张、页边距、字体字号、行距、缩进、标题、独立引文、脚注样式。正文一个字不动，引文内容对不对、该用脚注还是文后注，都得你自己把关。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE.svg)](#快速开始)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](#快速开始)
+[![期刊预设 24 家](https://img.shields.io/badge/%E6%9C%9F%E5%88%8A%E9%A2%84%E8%AE%BE-24%20%E5%AE%B6-9E2B25.svg)](#期刊名单)
+[![无需 Word](https://img.shields.io/badge/%E6%97%A0%E9%9C%80-Word-success.svg)](#功能特性)
+
+[效果预览](#效果预览) · [功能特性](#功能特性) · [快速开始](#快速开始) · [期刊名单](#期刊名单) · [参数出处](SOURCES.md) · [引注规范](references/citation-rules.md) · [English](#english)
+
+</div>
 
 ## 效果预览
 
-同一篇演示论文，四种版式的第一页对比：
+同一篇演示论文，四种版式的首页对比——通用基线疏朗、《史林》紧凑密实、《文史哲》行距居中、《中国社会科学》脚注区明显偏大：
 
-![四种版式首页对比](docs/images/compare-first-page.png)
+<img src="docs/images/compare-first-page.jpg" width="760" alt="四种版式首页对比">
 
-脚注部分的区别——通用版式用宋体 9 磅，《中国社会科学》按官方投稿须知用仿宋五号：
+脚注特写：左边是通用版式的宋体 9 磅，右边是《中国社会科学》按官方投稿须知排的仿宋五号：
 
-![脚注对比](docs/images/compare-footnote.png)
+<img src="docs/images/compare-footnote.png" width="760" alt="脚注对比">
 
-演示论文通篇虚构，专门为展示排版效果而写，见 [`demo/`](demo/README.md)。
+演示论文通篇虚构，专为展示排版效果而写，见 [`demo/`](demo/README.md)。
+
+## 功能特性
+
+- **24 家期刊预设**——《历史研究》《中国社会科学》《史林》《文史哲》……刊名、带书名号、写代号都认
+- **9 刊版式有官方出处**——逐条溯源到投稿须知原文；其余刊物诚实标注为项目基线，不冒充官方模板
+- **引注核对提醒**——转换后机械检测注号位置、尾注、疑似缺页码、并注等六类问题，只报告、不改字
+- **零依赖**——Windows 自带的 PowerShell 就能跑，不装 Word，不联网
+- **原稿安全**——输出另存新文件，同名报错不覆盖；正文文字、注号位置、引文内容一概不动
+
+它只管版面：纸张、页边距、字体字号、行距、缩进、标题、独立引文、脚注样式。引文内容对不对、该用脚注还是文后注，得你自己把关。
 
 ## 快速开始
 
@@ -26,16 +44,16 @@
 # 通用论文版式
 .\scripts\Format-Paper.ps1 -InputPath 'D:\论文\原稿.docx'
 
-# 按《史林》的版式
+# 按《史林》的版式（写代号 shilin 效果一样）
 .\scripts\Format-Paper.ps1 -InputPath 'D:\论文\原稿.docx' -Journal '史林'
 
-# 写代号也行，效果一样
-.\scripts\Format-Paper.ps1 -InputPath 'D:\论文\原稿.docx' -Journal 'shilin'
+# 随时查看完整期刊名单
+.\scripts\Format-Paper.ps1 -ListJournals
 ```
 
-排版稿默认存在原稿旁边，文件名带"排版"字样。同名文件已存在时会报错退出，不会覆盖你的东西。想指定输出位置就加 `-OutputPath`。
+排版稿默认存在原稿旁边，文件名带"排版"字样；同名文件已存在时报错退出，不覆盖。指定输出位置加 `-OutputPath`。系统执行策略拦脚本的话，按自己的判断用 `powershell -ExecutionPolicy Bypass -File ...` 之类的方式跑。
 
-系统 PowerShell 执行策略拦脚本的话，按自己的判断用 `powershell -ExecutionPolicy Bypass -File ...` 之类的方式跑。
+**配合 AI 助手（可选）**：把整个仓库复制到项目的 `.devin/skills/tili/` 下，之后用大白话说「按《史林》帮我排版 xxx.docx」就行，不用记命令。排版完助手还能按 [`references/citation-rules.md`](references/citation-rules.md) 逐条审校脚注著录——改写引文内容脚本做不了，AI 做得动，但无论谁改，改完都要逐条亲自核对。
 
 ## 版式有据可查的刊物
 
@@ -102,21 +120,9 @@
 | `zglsdl` | 中国历史地理论丛 | `tsinghua` | 清华大学学报（哲学社会科学版） |
 | `zgshkx` | 中国社会科学 | | |
 
-`.\scripts\Format-Paper.ps1 -ListJournals` 可以随时列出这份名单。
-
-## 自定义覆盖
-
-刊物临时改了要求，或者你手上有编辑部给的模板？把要改的字段写进一个 JSON，用 `-ProfilePath` 传入：
-
-```powershell
-.\scripts\Format-Paper.ps1 -InputPath '原稿.docx' -Journal 'wsz' -ProfilePath '我的覆盖.json'
-```
-
-加载顺序：通用默认值 → 期刊投稿基线 → 期刊覆盖值 → 你的覆盖值。字段写法和限制见 [`references/profile.md`](references/profile.md)。
-
 ## 排版之外的引注提醒
 
-转换结束后，脚本会对原稿做一轮机械检测并打印「引注核对提醒」。**只报告、不改字**，目前覆盖六类高置信度问题：
+转换结束后，脚本对原稿做一轮机械检测并打印「引注核对提醒」。**只报告、不改字**，目前覆盖六类高置信度问题：
 
 - 注号位置不对——已核实规则的刊物分「标点后」（历史研究、近代史研究、中国社会科学、史学集刊、中华文史论丛）和「标点前」（文史、文史哲正文）两派，逐一对照正文每个注号的前后字符；
 - 用了尾注——这些刊物全是脚注体系，《中国历史地理论丛》明确不用尾注；
@@ -125,15 +131,17 @@
 - 疑似并注——一条脚注里塞了多条文献，《中华文史论丛》明确禁止合并注号；
 - 简体字——《文史》《中华文史论丛》要求标准繁体字。
 
-机械检测可能有误报，更有大量检测不到的东西：著录顺序、再次出注省略、版本对错，这些才是各刊注释规范的大头。我们把 24 刊能找到的规范全文蒸馏成了要点，附官方链接，放在 [`references/citation-rules.md`](references/citation-rules.md)——排版完成后照着它逐条核对脚注，是投稿前绕不开的一步。各刊规范差异比想象的大，换刊投稿脚注必须重新核对。
+机械检测可能有误报，更有大量检测不到的东西：著录顺序、再次出注省略、版本对错，这些才是各刊注释规范的大头。24 刊能找到的规范全文已蒸馏成要点并附官方链接，收在 [`references/citation-rules.md`](references/citation-rules.md)——排版完成后照着它逐条核对脚注，是投稿前绕不开的一步。各刊规范差异比想象的大，换刊投稿脚注必须重新核对。
 
-## 配合 AI 助手使用（可选）
+## 自定义覆盖
 
-不装任何 AI 也能用，上面的命令就是全部。如果你碰巧在用 Devin 或别的支持 Agent Skills 的助手，可以把整个仓库复制到项目的 `.devin/skills/tili/` 目录下，之后直接用大白话说事：
+刊物临时改了要求，或者手上有编辑部给的模板？把要改的字段写进一个 JSON，用 `-ProfilePath` 传入：
 
-> 按《史林》帮我排版 D:\论文\原稿.docx
+```powershell
+.\scripts\Format-Paper.ps1 -InputPath '原稿.docx' -Journal 'wsz' -ProfilePath '我的覆盖.json'
+```
 
-助手会自己调脚本，不用你记命令。排版完后助手还可以按 `references/citation-rules.md` 帮你逐条审校脚注著录格式——改写引文内容这种事，脚本做不了，AI 做得动，但无论谁改，改完都要逐条亲自核对。
+加载顺序：通用默认值 → 期刊投稿基线 → 期刊覆盖值 → 你的覆盖值。字段写法和限制见 [`references/profile.md`](references/profile.md)。
 
 ## 它做什么、不做什么
 
@@ -149,9 +157,18 @@
 - 不吃 `.doc`、PDF、Markdown，只认 `.docx`
 - 不保证换机分页一致，分页取决于 Word 版本和机器上装的字体
 
-## 参数出处
+## 文档
 
-[`SOURCES.md`](SOURCES.md) 按刊物逐条记录：官方文件原文、链接、发布日期、哪些参数是官方写明的、哪些是我们自己定的基线、哪些官方要求做不到或故意不照搬。成刊的开本、版心、印前网格一概不拿来反推投稿要求——那是印刷厂的事，不是作者交稿的事。
+| 文件 | 内容 |
+| --- | --- |
+| [`SOURCES.md`](SOURCES.md) | 24 刊参数逐条溯源：官方原文、链接、核查日期、项目基线标注 |
+| [`references/citation-rules.md`](references/citation-rules.md) | 各刊注释规范要点蒸馏，附官方全文链接 |
+| [`references/profile.md`](references/profile.md) | 覆盖配置的字段写法与限制 |
+| [`demo/`](demo/README.md) | 虚构演示论文与四份排版成品（DOCX + PDF） |
+
+## English
+
+tili (体例) reformats Chinese humanities and social-science journal submissions (`.docx`) to the layout specifications of 24 journals — pure PowerShell, no Microsoft Word required. It adjusts page geometry, fonts, spacing, headings, block quotes and footnote styling, and never touches the text itself. After conversion it prints a citation checklist covering note-marker positions, endnotes, missing page numbers and similar mechanical issues. Every layout parameter is documented per journal in [SOURCES.md](SOURCES.md) with its official source or an honest "project baseline" label. Documentation is in Chinese; issues and pull requests are welcome.
 
 ## 免责声明
 
