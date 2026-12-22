@@ -1,0 +1,36 @@
+{
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "topMm": 25.4,
+    "bottomMm": 25.4,
+    "leftMm": 31.75,
+    "rightMm": 31.75
+  },
+  "footnoteNumbering": "circled-each-page",
+  "paragraph": {
+    "eastAsia": "宋体",
+    "latin": "Times New Roman",
+    "sizePt": 12,
+    "alignment": "both",
+    "beforePt": 0,
+    "afterPt": 0,
+    "lineRule": "auto",
+    "line": 1.5,
+    "firstLineChars": 2,
+    "leftChars": 0,
+    "rightChars": 0
+  },
+  "roles": {
+    "title": { "eastAsia": "黑体", "sizePt": 18, "alignment": "center", "beforePt": 12, "afterPt": 12, "firstLineChars": 0 },
+    "subtitle": { "eastAsia": "黑体", "sizePt": 14, "alignment": "center", "afterPt": 6, "firstLineChars": 0 },
+    "author": { "alignment": "center", "afterPt": 6, "firstLineChars": 0 },
+    "abstract": { "eastAsia": "楷体", "firstLineChars": 0 },
+    "keywords": { "eastAsia": "楷体", "firstLineChars": 0 },
+    "heading1": { "eastAsia": "黑体", "sizePt": 14, "alignment": "left", "beforePt": 12, "afterPt": 6, "firstLineChars": 0 },
+    "heading2": { "eastAsia": "黑体", "alignment": "left", "beforePt": 8, "afterPt": 4, "firstLineChars": 0 },
+    "quote": { "eastAsia": "楷体", "leftChars": 2, "rightChars": 2 },
+    "caption": { "sizePt": 10.5, "alignment": "center", "beforePt": 6, "afterPt": 6, "firstLineChars": 0 },
+    "footnote": { "sizePt": 9, "lineRule": "exact", "line": 13, "firstLineChars": 0 }
+  }
+}

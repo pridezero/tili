@@ -1,0 +1,98 @@
+{
+  "submission": {
+    "page": {
+      "widthMm": 210,
+      "heightMm": 297,
+      "topMm": 25.4,
+      "bottomMm": 25.4,
+      "leftMm": 25.4,
+      "rightMm": 25.4
+    },
+    "paragraph": { "eastAsia": "宋体", "sizePt": 12, "lineRule": "auto", "line": 1.5 },
+    "footnoteNumbering": "circled-each-page",
+    "roles": {
+      "heading2": { "sizePt": 12 },
+      "footnote": { "lineRule": "auto", "line": 1.15 }
+    }
+  },
+  "aliases": {
+    "lishi-yanjiu": "lsyj",
+    "shixue-jikan": "sxjk",
+    "北京大学学报（哲学社会科学版）": "pku",
+    "复旦学报（社会科学版）": "fudan",
+    "北京师范大学学报（社会科学版）": "bnu",
+    "南京大学学报（哲学·人文科学·社会科学）": "nju",
+    "清华大学学报（哲学社会科学版）": "tsinghua"
+  },
+  "profiles": [
+    { "id": "wenshi", "name": "文史" },
+    { "id": "zgs", "name": "中国史研究" },
+    { "id": "sxyk", "name": "史学月刊" },
+    {
+      "id": "zgsh",
+      "name": "中国社会经济史研究",
+      "format": { "footnoteNumbering": "preserve" }
+    },
+    {
+      "id": "lsjx",
+      "name": "历史教学",
+      "format": { "page": { "singleColumn": true } }
+    },
+    { "id": "sxjk", "name": "史学集刊" },
+    { "id": "zgjjs", "name": "中国经济史研究" },
+    { "id": "zglsdl", "name": "中国历史地理论丛" },
+    {
+      "id": "zgshkx",
+      "name": "中国社会科学",
+      "format": { "roles": { "footnote": { "eastAsia": "仿宋", "sizePt": 10.5 } } }
+    },
+    { "id": "lsyj", "name": "历史研究" },
+    { "id": "jdsyj", "name": "近代史研究" },
+    { "id": "sjls", "name": "世界历史" },
+    {
+      "id": "shilin",
+      "name": "史林",
+      "format": {
+        "paragraph": { "sizePt": 10.5, "line": 1 },
+        "roles": {
+          "title": { "eastAsia": "宋体", "sizePt": 22, "bold": true, "alignment": "center" },
+          "heading1": { "eastAsia": "宋体", "sizePt": 14, "bold": true, "alignment": "center" },
+          "heading2": { "eastAsia": "宋体", "sizePt": 10.5, "alignment": "left" },
+          "quote": { "eastAsia": "楷体", "sizePt": 10.5, "leftChars": 2, "rightChars": 0, "firstLineChars": 4 },
+          "caption": { "eastAsia": "宋体", "sizePt": 9, "bold": true, "alignment": "center" }
+        }
+      }
+    },
+    { "id": "zhwslc", "name": "中华文史论丛" },
+    { "id": "ahsx", "name": "安徽史学" },
+    { "id": "sxsyj", "name": "史学史研究" },
+    {
+      "id": "gdwm",
+      "name": "古代文明",
+      "format": {
+        "page": { "singleColumn": true },
+        "paragraph": { "sizePt": 10.5 }
+      }
+    },
+    {
+      "id": "wsz",
+      "name": "文史哲",
+      "format": {
+        "paragraph": { "sizePt": 10.5, "line": 1.15 },
+        "roles": {
+          "quote": { "eastAsia": "楷体", "sizePt": 10.5, "leftChars": 2, "rightChars": 0, "firstLineChars": 0 }
+        }
+      }
+    },
+    { "id": "xsyk", "name": "学术月刊" },
+    { "id": "pku", "name": "北京大学学报" },
+    { "id": "fudan", "name": "复旦学报" },
+    { "id": "bnu", "name": "北京师范大学学报" },
+    { "id": "nju", "name": "南京大学学报" },
+    {
+      "id": "tsinghua",
+      "name": "清华大学学报",
+      "format": { "roles": { "caption": { "eastAsia": "黑体", "sizePt": 9 } } }
+    }
+  ]
+}
