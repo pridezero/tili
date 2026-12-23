@@ -150,12 +150,16 @@ function Assert-JournalProfile($id, $parts, $ns) {
     Assert-WordValue $main $ns "$quotePath/w:r/w:rPr/w:rFonts/@w:eastAsia" 楷体 $id
     Assert-WordValue $main $ns "$quotePath/w:r/w:rPr/w:sz/@w:val" $bodySize $id
     if ($id -in @('shilin', 'wsz')) {
-        $quoteFirst = if ($id -eq 'shilin') { 840 } else { 0 }
+        $quoteFirst = if ($id -eq 'shilin') { 420 } else { 0 }
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:left" 420 $id
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:right" 0 $id
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:firstLine" $quoteFirst $id
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:spacing/@w:before" 0 $id
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:spacing/@w:after" 0 $id
+    }
+    if ($id -eq 'wenshi') {
+        Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:left" 480 $id
+        Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:firstLine" 480 $id
     }
     $captionPath = '//w:body/w:p[6]'
     $captionSize = if ($id -in @('shilin', 'tsinghua')) { 18 } else { 21 }

@@ -25,7 +25,16 @@
     "清华大学学报（哲学社会科学版）": "tsinghua"
   },
   "profiles": [
-    { "id": "wenshi", "name": "文史", "citation": { "noteMarker": "before-punctuation", "traditionalCharacters": true } },
+    {
+      "id": "wenshi",
+      "name": "文史",
+      "format": {
+        "roles": {
+          "quote": { "leftChars": 2, "firstLineChars": 2 }
+        }
+      },
+      "citation": { "noteMarker": "before-punctuation", "traditionalCharacters": true }
+    },
     { "id": "zgs", "name": "中国史研究" },
     { "id": "sxyk", "name": "史学月刊" },
     {
@@ -59,7 +68,7 @@
           "title": { "eastAsia": "宋体", "sizePt": 22, "bold": true, "alignment": "center" },
           "heading1": { "eastAsia": "宋体", "sizePt": 14, "bold": true, "alignment": "center" },
           "heading2": { "eastAsia": "宋体", "sizePt": 10.5, "alignment": "left" },
-          "quote": { "eastAsia": "楷体", "sizePt": 10.5, "leftChars": 2, "rightChars": 0, "firstLineChars": 4 },
+          "quote": { "eastAsia": "楷体", "sizePt": 10.5, "leftChars": 2, "rightChars": 0, "firstLineChars": 2 },
           "caption": { "eastAsia": "宋体", "sizePt": 9, "bold": true, "alignment": "center" }
         }
       }
