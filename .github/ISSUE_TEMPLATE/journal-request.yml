@@ -1,0 +1,45 @@
+name: 补充期刊 / 反馈规范变动
+description: 申请新增一本期刊预设，或反馈某刊官方投稿须知已更新
+title: "[期刊] "
+labels: ["journal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢补充！本项目只把**官方原文明确写出的要求**标为 `[官方明确]`，不采信未经核对的二手经验贴。请尽量附上期刊官网、主办单位网站或官方投审平台的链接。
+  - type: input
+    id: journal_name
+    attributes:
+      label: 期刊名称
+      placeholder: 例如：《经济研究》《法学研究》《社会学研究》
+    validations:
+      required: true
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: 反馈类型
+      options:
+        - 申请新增期刊预设
+        - 现有期刊的官方投稿须知已更新
+        - 现有预设与官方原文有出入（纠错）
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: 官方投稿须知 / 注释体例链接
+      description: 官网、高校主办单位页面、CNKI 投审平台或当期官方 PDF 链接
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: excerpt
+    attributes:
+      label: 关键原文摘录（可选）
+      description: 如有纸张、字体字号、行距、独立引文、图表题、脚注编号或注号位置的原文，请直接粘贴
+      placeholder: 例如：正文五号宋体，1.25 倍行距；注释采用页下注，每页单独编号……
+  - type: textarea
+    id: notes
+    attributes:
+      label: 其他补充说明（可选）
+      placeholder: 如有附件、近期样刊截图或特殊情况，可在此补充
