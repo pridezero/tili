@@ -407,7 +407,8 @@ try {
         }
 
         $first = $true
-        $references = $false
+        $hasReferences = $false
+        $inReferences = $false
         foreach ($paragraph in $body.SelectNodes('w:p | w:ins/w:p | w:moveTo/w:p', $ns)) {
             $text = (($paragraph.SelectNodes('.//w:t[not(ancestor::w:txbxContent or ancestor::w:del or ancestor::w:moveFrom or ancestor::w:sdt)]', $ns) |
                 ForEach-Object InnerText) -join '').Trim()
@@ -417,9 +418,16 @@ try {
             $role = Get-Role $paragraph $text $chain $ns $first
             $first = $false
             if ($text -match '^(参考文献|References|Bibliography)\s*[:：]?$') {
-                $references = $true
+                $hasReferences = $true
+                $inReferences = $true
                 $role = 'heading1'
-            } elseif ($references -or $role -eq 'skip') { continue }
+            } elseif ($inReferences) {
+                if ($text.Length -le 40 -and $text -notmatch '[。！？；!?;]$' -and
+                    $text -match '^(附录|附记|致谢|后记|鸣谢|Appendix|Acknowledgements?|Acknowledgments)(?:\s*[一二三四五六七八九十0-9]*|\s*[:：].*)?$') {
+                    $inReferences = $false
+                    $role = 'heading1'
+                } else { continue }
+            } elseif ($role -eq 'skip') { continue }
             $numbered = ($null -ne $paragraph.SelectSingleNode('w:pPr/w:numPr', $ns)) -or
                 ($null -ne ($chain | Where-Object numbered | Select-Object -First 1))
             Set-Paragraph $paragraph $formats[$role] $ns $numbered
@@ -437,7 +445,7 @@ try {
                 $lintWarnings.Add("检测到 $endnoteCount 处尾注。文史类刊物普遍要求页下脚注，尾注无法机械转换，请逐条人工处理。")
             }
         }
-        if ($references) {
+        if ($hasReferences) {
             if ($citation -and $citation.dropReferences) {
                 $lintWarnings.Add("检测到文末「参考文献」部分。$($journalEntry.name)要求注释与参考文献均作当页脚注、文末取消参考文献，需人工逐条转写为脚注。")
             } else {
@@ -480,15 +488,17 @@ try {
                 $stream = $builder.ToString()
                 foreach ($hit in [regex]::Matches($stream, [string][char]1)) {
                     $index = $hit.Index
-                    if ($index -eq 0 -or $index + 1 -ge $stream.Length) { continue }
+                    if ($index -eq 0) { continue }
                     $previous = [string]$stream[$index - 1]
-                    $next = [string]$stream[$index + 1]
-                    if ($previous -match '\x01' -or $next -match '\x01') { continue }
+                    if ($previous -ceq [string][char]1) { continue }
                     $isViolation = $false
                     if ($beforeJournal) {
                         if ($previous -match '[。，、；：？！]') { $isViolation = $true }
-                    } elseif ($previous -match '[0-9A-Za-z㐀-鿿]' -and $next -match '[。，、；：？！]') {
-                        $isViolation = $true
+                    } elseif ($index + 1 -lt $stream.Length) {
+                        $next = [string]$stream[$index + 1]
+                        if ($next -cne [string][char]1 -and $previous -match '[0-9A-Za-z㐀-鿿]' -and $next -match '[。，、；：？！]') {
+                            $isViolation = $true
+                        }
                     }
                     if ($isViolation) {
                         $start = [Math]::Max(0, $index - 12)
@@ -510,7 +520,9 @@ try {
         }
 
         if ($citation -and $citation.traditionalCharacters) {
-            $allText = (($body.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:sdt or ancestor::w:txbxContent)]', $ns) | ForEach-Object InnerText) -join '')
+            $bodyText = (($body.SelectNodes('.//w:t[not(ancestor::w:del or ancestor::w:moveFrom or ancestor::w:sdt or ancestor::w:txbxContent)]', $ns) | ForEach-Object InnerText) -join '')
+            $footnoteText = (($footnotes | ForEach-Object { Get-NoteText $_ $ns }) -join ' ')
+            $allText = (@($bodyText, $footnoteText) | Where-Object { $_ }) -join ' '
             $simplifiedHits = [regex]::Matches($allText, '[们这会说国书发学为现历观汉时间义与长开]')
             if ($simplifiedHits.Count -gt 0) {
                 $firstIndex = $simplifiedHits[0].Index

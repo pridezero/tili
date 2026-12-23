@@ -298,6 +298,46 @@ try {
     $lintZhwslc = & $formatter $source (Join-Path $work 'lint-zhwslc.docx') -Journal 'zhwslc'
     Assert (@(@($lintZhwslc.CitationWarnings) | Where-Object { $_ -match '明确不采用合并注号' }).Count -eq 1) '中华文史论丛未报告禁止并注'
     Assert (@(@($lintZhwslc.CitationWarnings) | Where-Object { $_ -match '简体字' }).Count -eq 1) '中华文史论丛未报告简体字'
+
+    $edgeDoc = Join-Path $work '边界测试.docx'
+    $edgeContent = @{
+        '[Content_Types].xml' = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/></Types>'
+        '_rels/.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/officeDocument`" Target=`"word/document.xml`"/></Relationships>"
+        'word/_rels/document.xml.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/footnotes`" Target=`"footnotes.xml`"/></Relationships>"
+        'word/document.xml' = @"
+<w:document xmlns:w="$word"><w:body>
+<w:p><w:r><w:t>古籍考訂</w:t></w:r></w:p>
+<w:p><w:r><w:t>段尾句號後出注。</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="2"/></w:r></w:p>
+<w:p><w:r><w:t>参考文献</w:t></w:r></w:p>
+<w:p><w:r><w:t>未排條目。</w:t></w:r></w:p>
+<w:p><w:r><w:t>附录</w:t></w:r></w:p>
+<w:p><w:r><w:t>附錄正文。</w:t></w:r></w:p>
+<w:sectPr/>
+</w:body></w:document>
+"@
+        'word/footnotes.xml' = @"
+<w:footnotes xmlns:w="$word"><w:footnote w:id="-1" w:type="separator"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>学术文献，时间待考。</w:t></w:r></w:p></w:footnote></w:footnotes>
+"@
+    }
+    $edgeZip = [IO.Compression.ZipFile]::Open($edgeDoc, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($item in $edgeContent.GetEnumerator()) {
+            $writer = [IO.StreamWriter]::new($edgeZip.CreateEntry($item.Key).Open())
+            try { $writer.Write($item.Value) } finally { $writer.Dispose() }
+        }
+    } finally { $edgeZip.Dispose() }
+
+    $edgeWenshi = & $formatter $edgeDoc (Join-Path $work 'edge-wenshi.docx') -Journal 'wenshi'
+    $edgeWenshiWarnings = @($edgeWenshi.CitationWarnings)
+    Assert (@($edgeWenshiWarnings | Where-Object { $_ -match '注号出现在标点之后' -and $_ -match '段尾句號後出注。※' }).Count -eq 1) "段尾注号位置未检出：$($edgeWenshiWarnings -join '|')"
+    Assert (@($edgeWenshiWarnings | Where-Object { $_ -match '简体字' -and $_ -match '学术文献' }).Count -eq 1) "脚注中的简体字未检出：$($edgeWenshiWarnings -join '|')"
+    [xml]$edgeMain = (Read-Parts $edgeWenshi.OutputPath)['word/document.xml']
+    Assert ($null -eq $edgeMain.SelectSingleNode('//w:body/w:p[4]/w:pPr', $ns)) '参考文献条目不应被排版'
+    Assert ($edgeMain.SelectSingleNode('//w:body/w:p[5]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '黑体') '参考文献后的附录标题未恢复排版'
+    Assert ($edgeMain.SelectSingleNode('//w:body/w:p[6]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '宋体') '参考文献后的附录正文未恢复排版'
+
+    $edgeLsyj = & $formatter $edgeDoc (Join-Path $work 'edge-lsyj.docx') -Journal 'lsyj'
+    Assert (@(@($edgeLsyj.CitationWarnings) | Where-Object { $_ -match '注号' }).Count -eq 0) '标点后刊物不应误报段尾合法注号'
     'PASS: citation lint warnings for markers, endnotes, references, missing pages, merged notes and simplified characters'
 
     if ($SamplePath) {
