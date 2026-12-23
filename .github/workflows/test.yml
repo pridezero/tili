@@ -6,34 +6,48 @@ on:
   pull_request:
 
 jobs:
-  test:
+  windows-powershell-5:
+    name: Windows (PowerShell 5.1)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run test suite
+        run: ./tests/Test-FormatPaper.ps1
+
+      - name: Smoke-test demo document
+        run: |
+          $out = Join-Path ([IO.Path]::GetTempPath()) 'tili-demo-shilin.docx'
+          if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
+          ./scripts/Format-Paper.ps1 -InputPath './demo/演示论文.docx' -OutputPath $out -Journal 'shilin'
+          Remove-Item -LiteralPath $out -Force
+
+  powershell-7:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Windows (PowerShell 5.1)
-            os: windows-latest
-            shell: powershell
           - name: Windows (PowerShell 7)
             os: windows-latest
-            shell: pwsh
           - name: Ubuntu (PowerShell 7)
             os: ubuntu-latest
-            shell: pwsh
           - name: macOS (PowerShell 7)
             os: macos-latest
-            shell: pwsh
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
 
       - name: Run test suite
-        shell: ${{ matrix.shell }}
         run: ./tests/Test-FormatPaper.ps1
 
       - name: Smoke-test demo document
-        shell: ${{ matrix.shell }}
         run: |
           $out = Join-Path ([IO.Path]::GetTempPath()) 'tili-demo-shilin.docx'
           if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
