@@ -13,16 +13,17 @@ jobs:
       run:
         shell: powershell
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run test suite
         run: ./tests/Test-FormatPaper.ps1
 
       - name: Smoke-test demo document
         run: |
+          $demo = (Get-ChildItem -LiteralPath './demo' -Filter '*.docx' | Select-Object -First 1).FullName
           $out = Join-Path ([IO.Path]::GetTempPath()) 'tili-demo-shilin.docx'
           if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
-          ./scripts/Format-Paper.ps1 -InputPath './demo/演示论文.docx' -OutputPath $out -Journal 'shilin'
+          ./scripts/Format-Paper.ps1 -InputPath $demo -OutputPath $out -Journal 'shilin'
           Remove-Item -LiteralPath $out -Force
 
   powershell-7:
@@ -42,14 +43,15 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run test suite
         run: ./tests/Test-FormatPaper.ps1
 
       - name: Smoke-test demo document
         run: |
+          $demo = (Get-ChildItem -LiteralPath './demo' -Filter '*.docx' | Select-Object -First 1).FullName
           $out = Join-Path ([IO.Path]::GetTempPath()) 'tili-demo-shilin.docx'
           if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
-          ./scripts/Format-Paper.ps1 -InputPath './demo/演示论文.docx' -OutputPath $out -Journal 'shilin'
+          ./scripts/Format-Paper.ps1 -InputPath $demo -OutputPath $out -Journal 'shilin'
           Remove-Item -LiteralPath $out -Force
