@@ -8,11 +8,11 @@ argument-hint: "[DOCX 路径] [可选：期刊名或代号]"
 
 用户要把中文论文 `.docx` 按统一版式或指定期刊排版时，用本技能。从请求里提取原稿路径和期刊名：没指定期刊就用通用版式，指定了就传 `-Journal`；刊名对不上名单时不要自己猜着换，先问用户。本技能目录下的 `scripts/Format-Paper.ps1` 是主程序，在本地跑，需要 PowerShell 5.1+（Windows 自带）或 PowerShell 7（Windows/macOS/Linux 均可），不需要 Word、联网或装模块。
 
-假设用户把仓库放在了 `.devin/skills/tili/`，在项目根目录执行：
+假设用户把仓库放在了项目的 skills 目录（如 `.agents/skills/tili/`、`.claude/skills/tili/` 或 `.devin/skills/tili/`），在项目根目录执行：
 
 ```powershell
-& '.\.devin\skills\tili\scripts\Format-Paper.ps1' -InputPath 'D:\论文\原稿.docx'
-& '.\.devin\skills\tili\scripts\Format-Paper.ps1' -InputPath 'D:\论文\原稿.docx' -Journal '北京大学学报'
+& '.\.agents\skills\tili\scripts\Format-Paper.ps1' -InputPath 'D:\论文\原稿.docx'
+& '.\.agents\skills\tili\scripts\Format-Paper.ps1' -InputPath 'D:\论文\原稿.docx' -Journal '北京大学学报'
 ```
 
 如果实际安装路径不同，按实际路径调整。可以用 `-OutputPath` 指定输出位置；不指定时，通用版式在原稿旁生成 `原稿 - 排版.docx`，指定期刊时生成 `原稿 - <代号> 排版.docx`。不会覆盖原稿或已有输出。成功后把输出路径和实际用的版式告诉用户，提醒抽查标题识别、分页和脚注呈现。
@@ -34,10 +34,10 @@ argument-hint: "[DOCX 路径] [可选：期刊名或代号]"
 内置 24 个期刊参考版式，`-Journal '历史研究'`、`-Journal '《历史研究》'`、`-Journal 'lsyj'` 等价。完整名单见 [`README.md`](README.md)，也可以跑：
 
 ```powershell
-& '.\.devin\skills\tili\scripts\Format-Paper.ps1' -ListJournals
+& '.\.agents\skills\tili\scripts\Format-Paper.ps1' -ListJournals
 ```
 
-所有预设共用 A4 和四边 25.4 mm 的投稿基线，刊方明确写了的按刊方校准，没写的沿用基线。注意 24 家里有 17 家输出完全相同，用户惊讶的话如实解释：那些刊物的官方投稿须知没规定 Word 字号行距，不是工具出错了。[`SOURCES.md`](SOURCES.md) 逐刊区分「官方明确」和「项目基线」。用户有编辑部模板或最新投稿须知时，用 `-ProfilePath` 以用户的值覆盖。用户选《中国社会经济史研究》时提醒一句：该刊公开须知写的是文后注，工具不会转换注释载体，投前需自行核实。
+所有预设共用 A4 和四边 25.4 mm 的投稿基线，刊方明确写了的按刊方校准，没写的沿用基线。注意 24 家里有 16 家直接沿用统一投稿基线（另 8 家带有刊别版式、分栏或编号覆盖），用户惊讶的话如实解释：那些刊物的官方投稿须知没规定 Word 字号行距，不是工具出错了。[`SOURCES.md`](SOURCES.md) 逐刊区分「官方明确」和「项目基线」。用户有编辑部模板或最新投稿须知时，用 `-ProfilePath` 以用户的值覆盖。用户选《中国社会经济史研究》时提醒一句：该刊公开须知写的是文后注，工具不会转换注释载体，投前需自行核实。
 
 ## 默认版式
 

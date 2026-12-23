@@ -7,6 +7,7 @@
 <sub>「体例」取各刊投稿规范里「来稿体例」「注释体例」之意。</sub>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/pridezero/tili/actions/workflows/test.yml/badge.svg)](https://github.com/pridezero/tili/actions/workflows/test.yml)
 [![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE.svg)](#快速开始)
 [![Platform: Windows · macOS · Linux](https://img.shields.io/badge/Platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0078D6.svg)](#快速开始)
 [![期刊预设 24 家](https://img.shields.io/badge/%E6%9C%9F%E5%88%8A%E9%A2%84%E8%AE%BE-24%20%E5%AE%B6-9E2B25.svg)](#期刊名单)
@@ -53,9 +54,9 @@
 
 排版稿默认存在原稿旁边，文件名带"排版"字样；同名文件已存在时报错退出，不覆盖。指定输出位置加 `-OutputPath`。系统执行策略拦脚本的话，按自己的判断用 `powershell -ExecutionPolicy Bypass -File ...` 之类的方式跑。
 
-**平台**：Windows 用系统自带的 PowerShell 5.1 就行，装了 PowerShell 7 更好；macOS 和 Linux 装一个 PowerShell 7（`brew install --cask powershell` 或[官网下载](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)），用法完全一样。脚本是纯 .NET 的 zip/XML 操作，没有平台专有代码，Windows 上 PowerShell 5.1 和 7.4 的测试套件全部通过；macOS/Linux 没做实机验证，遇到问题欢迎提 issue。
+**平台**：Windows 用系统自带的 PowerShell 5.1 就行，装了 PowerShell 7 更好；macOS 和 Linux 装一个 PowerShell 7（`brew install --cask powershell` 或[官网下载](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)），用法完全一样。脚本是纯 .NET 的 zip/XML 操作，没有平台专有代码，Windows（PowerShell 5.1 / 7）、macOS 和 Linux 均已接入 GitHub Actions 自动化测试持续验证。
 
-**配合 AI 助手（可选）**：把整个仓库复制到项目的 `.devin/skills/tili/` 下，之后用大白话说「按《史林》帮我排版 xxx.docx」就行，不用记命令。排版完助手还能按 [`references/citation-rules.md`](references/citation-rules.md) 逐条审校脚注著录——改写引文内容脚本做不了，AI 做得动，但无论谁改，改完都要逐条亲自核对。
+**配合 AI 助手（可选）**：仓库根目录自带 [`SKILL.md`](SKILL.md)，兼容通用的 Agent Skills 规范。把整个仓库放到 AI 助手的 skills 目录（如 `.agents/skills/tili/`、`.claude/skills/tili/` 或 `.devin/skills/tili/`），之后用大白话说「按《史林》帮我排版 xxx.docx」就行，不用记命令。排版完助手还能按 [`references/citation-rules.md`](references/citation-rules.md) 逐条审校脚注著录——改写引文内容脚本做不了，AI 做得动，但无论谁改，改完都要逐条亲自核对。
 
 ## 版式有据可查的刊物
 
@@ -99,7 +100,7 @@
 
 ## 其余刊物
 
-《历史研究》《近代史研究》《世界历史》《文史》《史学集刊》《中国经济史研究》《中国史研究》《安徽史学》《史学史研究》《学术月刊》和北大、复旦、北师大、南大四家学报，公开投稿须知里只规定了引文注释体例，**没有写 Word 该用什么字号行距**。这些刊物统一套用项目的 A4 投稿基线（宋体小四、1.5 倍行距、脚注带圈逐页重编），SOURCES.md 里逐条标了「项目基线」，不会把猜测说成官方要求。
+《历史研究》《近代史研究》《世界历史》《文史》《史学集刊》《中国经济史研究》《中国史研究》《安徽史学》《史学史研究》《学术月刊》和北大、复旦、北师大、南大四家学报，公开投稿须知里只规定了引文注释体例，**没有写 Word 该用什么字号行距**。这些刊物统一套用项目的 A4 投稿基线（宋体小四、1.5 倍行距、脚注带圈逐页重编；其中《文史》另按官方撰写格式设定了独立引文缩进），SOURCES.md 里逐条标了「项目基线」，不会把猜测说成官方要求。
 
 《中国社会经济史研究》`zgsh` 单独提一句：官网投稿须知写的是"文后注"，和外界对该刊的普遍认知有出入，所以它的预设**不动原稿的脚注编号**，投之前务必自己核实该刊当前的要求。
 
@@ -109,18 +110,18 @@
 
 | 代号 | 期刊 | 代号 | 期刊 |
 | --- | --- | --- | --- |
-| `lsyj` | 历史研究 | `zhwslc` | 中华文史论丛 |
-| `zgs` | 中国史研究 | `ahsx` | 安徽史学 |
-| `jdsyj` | 近代史研究 | `sxsyj` | 史学史研究 |
-| `sjls` | 世界历史 | `gdwm` | 古代文明 |
-| `wenshi` | 文史 | `wsz` | 文史哲 |
-| `sxyk` | 史学月刊 | `xsyk` | 学术月刊 |
-| `zgsh` | 中国社会经济史研究 | `pku` | 北京大学学报（哲学社会科学版） |
-| `lsjx` | 历史教学 | `fudan` | 复旦学报（社会科学版） |
-| `sxjk` | 史学集刊 | `bnu` | 北京师范大学学报（社会科学版） |
-| `zgjjs` | 中国经济史研究 | `nju` | 南京大学学报（哲学·人文科学·社会科学） |
-| `zglsdl` | 中国历史地理论丛 | `tsinghua` | 清华大学学报（哲学社会科学版） |
-| `zgshkx` | 中国社会科学 | | |
+| `lsyj` | 历史研究 | `shilin` | 史林 |
+| `zgs` | 中国史研究 | `zhwslc` | 中华文史论丛 |
+| `jdsyj` | 近代史研究 | `ahsx` | 安徽史学 |
+| `sjls` | 世界历史 | `sxsyj` | 史学史研究 |
+| `wenshi` | 文史 | `gdwm` | 古代文明 |
+| `sxyk` | 史学月刊 | `wsz` | 文史哲 |
+| `zgsh` | 中国社会经济史研究 | `xsyk` | 学术月刊 |
+| `lsjx` | 历史教学 | `pku` | 北京大学学报（哲学社会科学版） |
+| `sxjk` | 史学集刊 | `fudan` | 复旦学报（社会科学版） |
+| `zgjjs` | 中国经济史研究 | `bnu` | 北京师范大学学报（社会科学版） |
+| `zglsdl` | 中国历史地理论丛 | `nju` | 南京大学学报（哲学·人文科学·社会科学） |
+| `zgshkx` | 中国社会科学 | `tsinghua` | 清华大学学报（哲学社会科学版） |
 
 ## 排版之外的引注提醒
 
