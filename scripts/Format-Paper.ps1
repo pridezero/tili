@@ -30,7 +30,7 @@ function Merge-Profile($target, $changes, $location) {
         $key = "$location.$name"
         $value = $property.Value
         if ($location -match '^profile\.roles\.[^.]+$') {
-            $optional = @('bold', 'widthScalePercent')
+            $optional = @('bold', 'widthScalePercent', 'hangingChars')
             if ($location -eq 'profile.roles.footnote') { $optional += 'markSizePt' }
             if ($name -cnotin ($profile.paragraph.PSObject.Properties.Name + $optional)) { throw "未知版式字段：$key" }
         } elseif ($name -cnotin $target.PSObject.Properties.Name -and
@@ -194,15 +194,31 @@ function Set-Paragraph($paragraph, $format, $ns, [bool]$keepIndent) {
     Set-Attribute $space 'lineRule' $format.lineRule
     if (-not $keepIndent) {
         $indent = Get-Property $properties 'ind' $ns
-        foreach ($field in @('start', 'end', 'startChars', 'endChars', 'leftChars', 'rightChars', 'hanging', 'hangingChars', 'firstLineChars')) {
+        foreach ($field in @('start', 'end', 'startChars', 'endChars', 'leftChars', 'rightChars', 'hanging', 'hangingChars', 'firstLine', 'firstLineChars')) {
             $indent.RemoveAttribute($field, $word)
         }
-        foreach ($side in @('left', 'right', 'firstLine')) {
-            Set-Attribute $indent $side (Get-Rounded ($format["${side}Chars"] * $format.sizePt * 20))
+        $hangingChars = if ($null -ne $format.hangingChars -and $format.hangingChars -gt 0) { [double]$format.hangingChars } else { 0 }
+        $leftChars = [double]$format.leftChars
+        if ($hangingChars -gt 0 -and $leftChars -lt $hangingChars) { $leftChars = $hangingChars }
+        $leftTwips = Get-Rounded ($leftChars * $format.sizePt * 20)
+        $rightTwips = Get-Rounded ($format.rightChars * $format.sizePt * 20)
+        Set-Attribute $indent 'left' $leftTwips
+        Set-Attribute $indent 'right' $rightTwips
+        if ($hangingChars -gt 0) {
+            $hangingTwips = Get-Rounded ($hangingChars * $format.sizePt * 20)
+            Set-Attribute $indent 'hanging' $hangingTwips
+            $tabs = Get-Property $properties 'tabs' $ns
+            foreach ($oldTab in @($tabs.SelectNodes('w:tab', $ns))) { [void]$tabs.RemoveChild($oldTab) }
+            $tab = $paragraph.OwnerDocument.CreateElement('w', 'tab', $word)
+            Set-Attribute $tab 'val' 'left'
+            Set-Attribute $tab 'pos' $leftTwips
+            [void]$tabs.AppendChild($tab)
+        } else {
+            Set-Attribute $indent 'firstLine' (Get-Rounded ($format.firstLineChars * $format.sizePt * 20))
         }
     }
     Set-Value $properties 'jc' $format.alignment $ns
-    $runs = $paragraph.SelectNodes('.//w:r[(w:t or w:footnoteRef) and not(ancestor::w:txbxContent or ancestor::w:del or ancestor::w:moveFrom or ancestor::w:ruby or ancestor::w:sdt)]', $ns)
+    $runs = $paragraph.SelectNodes('.//w:r[(w:t or w:footnoteRef or w:tab) and not(ancestor::w:txbxContent or ancestor::w:del or ancestor::w:moveFrom or ancestor::w:ruby or ancestor::w:sdt)]', $ns)
     $runProperties = @(Get-Property $properties 'rPr' $ns)
     foreach ($run in $runs) { $runProperties += Get-Property $run 'rPr' $ns }
     foreach ($runProperty in $runProperties) {
@@ -210,6 +226,7 @@ function Set-Paragraph($paragraph, $format, $ns, [bool]$keepIndent) {
         foreach ($theme in @('asciiTheme', 'hAnsiTheme', 'eastAsiaTheme', 'cstheme', 'csTheme')) {
             $fonts.RemoveAttribute($theme, $word)
         }
+        Set-Attribute $fonts 'hint' 'eastAsia'
         Set-Attribute $fonts 'eastAsia' $format.eastAsia
         foreach ($scriptType in @('ascii', 'hAnsi', 'cs')) { Set-Attribute $fonts $scriptType $format.latin }
         if ($null -ne $format.bold) {
@@ -253,8 +270,8 @@ function Get-Role($paragraph, [string]$text, $chain, $ns, [bool]$first) {
             }
         }
     }
-    if ($text -match '^(摘\s*要|内容提要|abstract)\s*[:：]') { return 'abstract' }
-    if ($text -match '^(关\s*键\s*[词字]|key\s*words)\s*[:：]') { return 'keywords' }
+    if ($text -match '^(?:[【\[]\s*(?:摘\s*要|内容提要|abstract)\s*[】\]]|(?:摘\s*要|内容提要|abstract)(?:\s*[:：]|\s+|$))') { return 'abstract' }
+    if ($text -match '^(?:[【\[]\s*(?:关\s*键\s*[词字]|key\s*words)\s*[】\]]|(?:关\s*键\s*[词字]|key\s*words)(?:\s*[:：]|\s+))') { return 'keywords' }
     if ($text -match '^[图表]\s*[0-9０-９一二三四五六七八九十]+(?:[.．-][0-9０-９]+)?(?:\s|[:：])' -and $text.Length -le 120) { return 'caption' }
     $outline = Get-Value $paragraph 'w:pPr/w:outlineLvl' $ns
     if ($outline -notmatch '^[0-9]$') {
@@ -400,13 +417,62 @@ try {
         if ($notesName) {
             $notes = Get-Part $zip $notesName
             $footnotes = $notes.SelectNodes('/w:footnotes/w:footnote[not(@w:type) or @w:type="normal"]', $ns)
+            $useHanging = $null -ne $formats.footnote.hangingChars -and $formats.footnote.hangingChars -gt 0
+            $continuationFormat = $formats.footnote.Clone()
+            if ($useHanging) {
+                if ($continuationFormat.leftChars -lt $continuationFormat.hangingChars) {
+                    $continuationFormat.leftChars = $continuationFormat.hangingChars
+                }
+                $continuationFormat.hangingChars = 0
+                $continuationFormat.firstLineChars = 0
+            }
             foreach ($note in $footnotes) {
-                foreach ($paragraph in $note.SelectNodes('w:p', $ns)) { Set-Paragraph $paragraph $formats.footnote $ns $false }
+                foreach ($paragraph in $note.SelectNodes('w:p', $ns)) {
+                    $refRun = $paragraph.SelectSingleNode('w:r[w:footnoteRef]', $ns)
+                    if ($useHanging -and $null -ne $refRun) {
+                        $afterRef = $refRun.NextSibling
+                        $hasTab = $null -ne $refRun.SelectSingleNode('w:tab', $ns)
+                        while (-not $hasTab -and $null -ne $afterRef) {
+                            $nextSibling = $afterRef.NextSibling
+                            if ($afterRef.NamespaceURI -eq $word -and $afterRef.LocalName -eq 'r') {
+                                if ($null -ne $afterRef.SelectSingleNode('w:tab', $ns)) {
+                                    $hasTab = $true
+                                    break
+                                }
+                                $firstText = $afterRef.SelectSingleNode('w:t', $ns)
+                                if ($null -ne $firstText) {
+                                    $trimmed = $firstText.InnerText -replace '^[ \t\u3000]+', ''
+                                    if ($trimmed -cne $firstText.InnerText) {
+                                        $firstText.InnerText = $trimmed
+                                        if ($trimmed -eq '') {
+                                            [void]$afterRef.ParentNode.RemoveChild($afterRef)
+                                            $afterRef = $nextSibling
+                                            continue
+                                        }
+                                    }
+                                    break
+                                }
+                            }
+                            $afterRef = $nextSibling
+                        }
+                        if (-not $hasTab) {
+                            $tabRun = $paragraph.OwnerDocument.CreateElement('w', 'r', $word)
+                            [void]$tabRun.AppendChild($paragraph.OwnerDocument.CreateElement('w', 'tab', $word))
+                            [void]$paragraph.InsertAfter($tabRun, $refRun)
+                        }
+                        Set-Paragraph $paragraph $formats.footnote $ns $false
+                    } elseif ($useHanging) {
+                        Set-Paragraph $paragraph $continuationFormat $ns $false
+                    } else {
+                        Set-Paragraph $paragraph $formats.footnote $ns $false
+                    }
+                }
             }
             if ($footnotes.Count -gt 0) { Save-Part $zip $notesName $notes }
         }
 
         $first = $true
+        $expectAbstractBody = $false
         $hasReferences = $false
         $inReferences = $false
         foreach ($paragraph in $body.SelectNodes('w:p | w:ins/w:p | w:moveTo/w:p', $ns)) {
@@ -417,6 +483,10 @@ try {
             $chain = @(Get-StyleChain $styleId $styles)
             $role = Get-Role $paragraph $text $chain $ns $first
             $first = $false
+            if ($expectAbstractBody -and $role -eq 'body') {
+                $role = 'abstract'
+            }
+            $expectAbstractBody = ($text -match '^(?:[【\[]\s*(?:摘\s*要|内容提要|abstract)\s*[】\]]|(?:摘\s*要|内容提要|abstract)\s*[:：]?)$')
             if ($text -match '^(参考文献|References|Bibliography)\s*[:：]?$') {
                 $hasReferences = $true
                 $inReferences = $true

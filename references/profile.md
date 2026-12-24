@@ -22,7 +22,7 @@
 | `*Pt` | 字号、段前与段后，单位磅；Word 字号按半磅取整 |
 | `alignment` | `left`、`center`、`right`、`both`（两端对齐） |
 | `lineRule` / `line` | `auto` 时为倍数；`exact` 固定值、`atLeast` 最小值时为磅 |
-| `*Chars` | 缩进，单位为该段字号的字宽 |
+| `*Chars` | 缩进，单位为该段字号的字宽；角色可设 `hangingChars` 实现悬挂缩进（如脚注编号与正文对齐） |
 | `roles.*.bold` / `roles.*.widthScalePercent` | 指定角色的粗体（`true` / `false`）或字体宽度百分比 |
 | `roles.footnote.markSizePt` | 脚注区内自动注号的字号，单位磅；不改正文注号字号 |
 | `footnoteNumbering` | `preserve` 保持注号设定、`circled-each-page` 带圈逐页重编、`circled-continuous` 带圈全文连续、`decimal-continuous` 普通数字全文连续 |

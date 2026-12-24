@@ -178,8 +178,11 @@ function Assert-JournalProfile($id, $parts, $ns) {
     $notePath = '//w:footnote[@w:id="2"]/w:p'
     $noteFont = if ($id -eq 'zgshkx') { '仿宋' } else { '宋体' }
     $noteSize = if ($id -eq 'zgshkx') { 21 } else { 18 }
-    Assert-WordValue $notes $ns "$notePath/w:r[2]/w:rPr/w:rFonts/@w:eastAsia" $noteFont $id
-    Assert-WordValue $notes $ns "$notePath/w:r[2]/w:rPr/w:sz/@w:val" $noteSize $id
+    $noteHang = if ($id -eq 'zgshkx') { '336' } else { '288' }
+    Assert-WordValue $notes $ns "$notePath/w:r[w:t]/w:rPr/w:rFonts/@w:eastAsia" $noteFont $id
+    Assert-WordValue $notes $ns "$notePath/w:r[w:t]/w:rPr/w:sz/@w:val" $noteSize $id
+    Assert-WordValue $notes $ns "$notePath/w:pPr/w:ind/@w:hanging" $noteHang $id
+    Assert-WordValue $notes $ns "$notePath/w:pPr/w:tabs/w:tab/@w:pos" $noteHang $id
     Assert-WordValue $notes $ns "$notePath/w:pPr/w:spacing/@w:line" 276 $id
     Assert-WordValue $notes $ns "$notePath/w:pPr/w:spacing/@w:lineRule" auto $id
 }
@@ -213,6 +216,14 @@ try {
     Assert ($main.SelectSingleNode('//w:body/w:p[1]/w:r/w:rPr/w:sz/@w:val', $ns).Value -eq '36') '标题字号错误'
     Assert ($main.SelectSingleNode('//w:body/w:p[5]/w:pPr/w:spacing/@w:line', $ns).Value -eq '360') '正文倍数行距错误'
     Assert ($main.SelectSingleNode('//w:body/w:p[5]/w:pPr/w:ind/@w:firstLine', $ns).Value -eq '480') '正文首行缩进错误'
+    Assert ($main.SelectSingleNode('//w:body/w:p[5]/w:r[1]/w:rPr/w:rFonts/@w:hint', $ns).Value -eq 'eastAsia') '未设置东亚标点字体提示（hint=eastAsia）'
+    Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '仿宋') '摘要字体应为仿宋'
+    Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:pPr/w:ind/@w:firstLine', $ns).Value -eq '480') '摘要首行缩进错误'
+    Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:pPr/w:ind/@w:hanging', $ns).Value -eq '288') '脚注悬挂缩进错误'
+    Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:pPr/w:ind/@w:left', $ns).Value -eq '288') '脚注左缩进错误'
+    Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:pPr/w:tabs/w:tab/@w:pos', $ns).Value -eq '288') '脚注制表位错误'
+    Assert ($null -ne $notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:r[w:tab]', $ns)) '脚注编号后缺少对齐制表符'
+    Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:r[w:t]/w:rPr/w:rFonts/@w:hint', $ns).Value -eq 'eastAsia') '脚注未设置东亚标点字体提示'
     Assert ($null -eq $main.SelectSingleNode('//w:body/w:p[5]/w:pPr/w:spacing/@w:afterLines', $ns)) '遗留段后行数未清除'
     Assert ($null -eq $main.SelectSingleNode('//w:body/w:p[5]/w:r/w:rPr/w:rFonts/@w:asciiTheme', $ns)) '遗留主题字体未清除'
     Assert ($null -ne $main.SelectSingleNode('//w:body/w:p[5]/w:r/w:rPr/w:i', $ns)) '斜体丢失'
@@ -338,6 +349,41 @@ try {
 
     $edgeLsyj = & $formatter $edgeDoc (Join-Path $work 'edge-lsyj.docx') -Journal 'lsyj'
     Assert (@(@($edgeLsyj.CitationWarnings) | Where-Object { $_ -match '注号' }).Count -eq 0) '标点后刊物不应误报段尾合法注号'
+
+    $absDoc = Join-Path $work '摘要与脚注空格测试.docx'
+    $absContent = @{
+        '[Content_Types].xml' = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/></Types>'
+        '_rels/.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/officeDocument`" Target=`"word/document.xml`"/></Relationships>"
+        'word/_rels/document.xml.rels' = "<Relationships xmlns=`"$opc`"><Relationship Id=`"rId1`" Type=`"$office/footnotes`" Target=`"footnotes.xml`"/></Relationships>"
+        'word/document.xml' = @"
+<w:document xmlns:w="$word"><w:body>
+<w:p><w:r><w:t>论文标题</w:t></w:r></w:p>
+<w:p><w:r><w:t>【内容提要】本文考察“近代史”与——制度变迁……</w:t></w:r></w:p>
+<w:p><w:r><w:t>【关键词】历史研究；制度</w:t></w:r></w:p>
+<w:p><w:r><w:t>正文段落。</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="2"/></w:r></w:p>
+<w:sectPr/>
+</w:body></w:document>
+"@
+        'word/footnotes.xml' = @"
+<w:footnotes xmlns:w="$word"><w:footnote w:id="-1" w:type="separator"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> 参见张三：《测试著作》，北京：测试出版社，2020年，第12页。</w:t></w:r></w:p></w:footnote></w:footnotes>
+"@
+    }
+    $absZip = [IO.Compression.ZipFile]::Open($absDoc, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($item in $absContent.GetEnumerator()) {
+            $writer = [IO.StreamWriter]::new($absZip.CreateEntry($item.Key).Open())
+            try { $writer.Write($item.Value) } finally { $writer.Dispose() }
+        }
+    } finally { $absZip.Dispose() }
+    $absOut = & $formatter $absDoc (Join-Path $work 'abs-lsyj.docx') -Journal 'lsyj'
+    $absParts = Read-Parts $absOut.OutputPath
+    [xml]$absMain = $absParts['word/document.xml']
+    [xml]$absNotes = $absParts['word/footnotes.xml']
+    Assert ($absMain.SelectSingleNode('//w:body/w:p[2]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '仿宋') '【内容提要】未识别为仿宋摘要'
+    Assert ($absMain.SelectSingleNode('//w:body/w:p[2]/w:pPr/w:ind/@w:firstLine', $ns).Value -eq '480') '【内容提要】未设置首行缩进 2 字'
+    Assert ($absMain.SelectSingleNode('//w:body/w:p[3]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '仿宋') '【关键词】未识别为仿宋关键词'
+    Assert ($absNotes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:r[w:t]/w:t', $ns).InnerText -ceq '参见张三：《测试著作》，北京：测试出版社，2020年，第12页。') '脚注编号后前导空格未规范为制表符对齐'
+    Assert ($null -ne $absNotes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:r[w:tab]', $ns)) '脚注缺少对齐制表符'
     'PASS: citation lint warnings for markers, endnotes, references, missing pages, merged notes and simplified characters'
 
     if ($SamplePath) {
