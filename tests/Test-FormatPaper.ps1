@@ -159,8 +159,14 @@ function Assert-JournalProfile($id, $parts, $ns) {
     }
     if ($id -eq 'wenshi') {
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:left" 480 $id
+        Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:right" 0 $id
         Assert-WordValue $main $ns "$quotePath/w:pPr/w:ind/@w:firstLine" 480 $id
     }
+    $abstractIndent = [string]($bodySize * 20)
+    Assert-WordValue $main $ns '//w:body/w:p[2]/w:r/w:rPr/w:rFonts/@w:eastAsia' 仿宋 $id
+    Assert-WordValue $main $ns '//w:body/w:p[2]/w:pPr/w:ind/@w:left' $abstractIndent $id
+    Assert-WordValue $main $ns '//w:body/w:p[2]/w:pPr/w:ind/@w:right' $abstractIndent $id
+    Assert-WordValue $main $ns '//w:body/w:p[2]/w:pPr/w:ind/@w:firstLine' $abstractIndent $id
     $captionPath = '//w:body/w:p[6]'
     $captionSize = if ($id -in @('shilin', 'tsinghua')) { 18 } else { 21 }
     $captionFont = if ($id -eq 'tsinghua') { '黑体' } else { '宋体' }
@@ -218,6 +224,8 @@ try {
     Assert ($main.SelectSingleNode('//w:body/w:p[5]/w:pPr/w:ind/@w:firstLine', $ns).Value -eq '480') '正文首行缩进错误'
     Assert ($main.SelectSingleNode('//w:body/w:p[5]/w:r[1]/w:rPr/w:rFonts/@w:hint', $ns).Value -eq 'eastAsia') '未设置东亚标点字体提示（hint=eastAsia）'
     Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:r/w:rPr/w:rFonts/@w:eastAsia', $ns).Value -eq '仿宋') '摘要字体应为仿宋'
+    Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:pPr/w:ind/@w:left', $ns).Value -eq '480') '摘要左缩进错误'
+    Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:pPr/w:ind/@w:right', $ns).Value -eq '480') '摘要右缩进错误'
     Assert ($main.SelectSingleNode('//w:body/w:p[2]/w:pPr/w:ind/@w:firstLine', $ns).Value -eq '480') '摘要首行缩进错误'
     Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:pPr/w:ind/@w:hanging', $ns).Value -eq '288') '脚注悬挂缩进错误'
     Assert ($notes.SelectSingleNode('//w:footnote[@w:id="2"]/w:p/w:pPr/w:ind/@w:left', $ns).Value -eq '288') '脚注左缩进错误'

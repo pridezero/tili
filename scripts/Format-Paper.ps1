@@ -441,7 +441,7 @@ try {
                                 }
                                 $firstText = $afterRef.SelectSingleNode('w:t', $ns)
                                 if ($null -ne $firstText) {
-                                    $trimmed = $firstText.InnerText -replace '^[ \t\u3000]+', ''
+                                    $trimmed = $firstText.InnerText -replace '^[ \t\u00A0\u2002\u2003\u3000\uFEFF]+', ''
                                     if ($trimmed -cne $firstText.InnerText) {
                                         $firstText.InnerText = $trimmed
                                         if ($trimmed -eq '') {

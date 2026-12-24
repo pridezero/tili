@@ -30,7 +30,7 @@
       "name": "文史",
       "format": {
         "roles": {
-          "quote": { "leftChars": 2, "firstLineChars": 2 }
+          "quote": { "leftChars": 2, "rightChars": 0, "firstLineChars": 2 }
         }
       },
       "citation": { "noteMarker": "before-punctuation", "traditionalCharacters": true }
